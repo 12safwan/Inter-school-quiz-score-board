@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knowledge Arena | Scoreboard</title>
+<style>
+:root{--navy:#101d36;--navy2:#172b4d;--gold:#d6ad55;--ink:#172033;--muted:#64748b;--paper:#f4f6fa;--line:#dce2ec;--green:#16834a;--red:#bd3434}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:white;padding:25px 20px;text-align:center;border-bottom:4px solid var(--gold)}
+header .eyebrow{letter-spacing:.22em;font-size:11px;color:#e7c979;font-weight:700}
+h1{margin:8px 0 5px;font-size:clamp(26px,5vw,42px);letter-spacing:.05em}
+header p{margin:0;color:#d7dfed;font-size:13px}
+main{max-width:1050px;margin:24px auto;padding:0 16px 45px}
+.tabs{display:flex;gap:8px;justify-content:center;margin-bottom:18px;flex-wrap:wrap}
+button,.tab{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer;font-size:14px}
+.tab{background:white;color:var(--navy);border:1px solid var(--line)}
+.tab.active{background:var(--navy);color:white}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 8px 24px #13264a0b}
+.panel h2{margin:0 0 5px;color:var(--navy);font-size:21px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.team{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fff}
+.teamtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.teamname{font-weight:800;color:var(--navy);letter-spacing:.04em}
+.score{font-size:28px;font-weight:850;color:var(--navy);font-variant-numeric:tabular-nums}
+.controls{display:flex;gap:7px;align-items:center}
+.controls input{min-width:0;width:90px;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:16px}
+.add{background:var(--green);color:white}.deduct{background:var(--red);color:white}
+.small{font-size:12px;color:var(--muted);margin-top:9px}
+.primary{background:var(--navy);color:white}.secondary{background:#e9edf4;color:var(--navy)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
+.status{font-size:12px;color:var(--muted);text-align:center;margin:14px 0 0;min-height:18px}
+table{width:100%;border-collapse:collapse}th,td{padding:15px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:11px;letter-spacing:.12em;color:#738096}td{font-weight:650}td:last-child,th:last-child{text-align:right}
+.rank{color:var(--gold);font-weight:900;width:55px}.publicscore{font-size:22px;font-weight:900;color:var(--navy);font-variant-numeric:tabular-nums}
+.winner{background:#fff9e9}
+.hidden{display:none!important}.notice{background:#fff8e8;border:1px solid #f0d99c;padding:12px;border-radius:10px;color:#765b1b;font-size:13px;line-height:1.5;margin-bottom:16px}
+label{font-size:13px;font-weight:700;color:var(--navy);display:block;margin:12px 0 6px}
+input[type=password],input[type=text]{padding:11px;border:1px solid var(--line);border-radius:8px;width:100%;max-width:320px;font-size:15px}
+footer{text-align:center;color:#8792a5;font-size:11px;margin-top:20px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.panel{padding:15px}.controls input{width:76px}.controls button{padding:10px 11px}th,td{padding:12px 8px}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">KIDS CLUB • INTER-SCHOOL QUIZ</div><h1>KNOWLEDGE ARENA</h1><p>Official Competition Scoreboard</p></header>
+<main>
+<div class="tabs">
+<button class="tab active" id="publicTab" onclick="showView('public')">Public scoreboard</button>
+<button class="tab" id="operatorTab" onclick="showView('operator')">Operator dashboard</button>
+</div>
+<section id="publicView" class="panel">
+<h2>Live leaderboard</h2><p class="sub">Cumulative scores across all rounds</p>
+<div id="publicTable"></div>
+<div class="status" id="publicStatus">Connecting to scoreboard…</div>
+</section>
+<section id="operatorView" class="panel hidden">
+<h2>Score controller</h2><p class="sub">Enter the points to add or deduct. Every saved change updates the public scoreboard.</p>
+<div class="notice" id="setupNotice"><b>Demo mode:</b> scores are currently saved in this browser only. To share scores across devices and publish them online, connect the Supabase backend using the setup guide included with this website.</div>
+<div id="loginBox">
+<label for="pin">Operator PIN</label><input id="pin" type="password" placeholder="Enter operator PIN">
+<div class="actions"><button class="primary" onclick="login()">Unlock operator controls</button></div>
+<p class="small">Demo PIN: <b>2468</b>. Change this before using the demo.</p>
+</div>
+<div id="operatorControls" class="hidden">
+<div class="grid" id="teamGrid"></div>
+<div class="actions">
+<button class="secondary" onclick="renameTeams()">Edit team names</button>
+<button class="secondary" onclick="refreshScores()">Refresh scores</button>
+<button class="secondary" onclick="logout()">Lock controls</button>
+<button class="deduct" onclick="resetScores()">Reset all scores</button>
+</div>
+</div>
+<div class="status" id="operatorStatus"></div>
+</section>
+<footer>Knowledge Arena • Scoreboard</footer>
+</main>
+<script>
+// DEMO MODE: local browser storage. Configure Supabase using the included SETUP.md for shared online scores.
+const DEFAULT_TEAMS=['TEAM A','TEAM B','TEAM C','TEAM D','TEAM E','TEAM F'];
+const KEY='knowledgeArenaScores_v1', NAMES='knowledgeArenaNames_v1';
+let scores=JSON.parse(localStorage.getItem(KEY)||'null')||[0,0,0,0,0,0];
+let names=JSON.parse(localStorage.getItem(NAMES)||'null')||DEFAULT_TEAMS.slice();
+let unlocked=false;
+function save(){localStorage.setItem(KEY,JSON.stringify(scores));render();}
+function showView(v){
+ document.getElementById('publicView').classList.toggle('hidden',v!=='public');
+ document.getElementById('operatorView').classList.toggle('hidden',v!=='operator');
+ document.getElementById('publicTab').classList.toggle('active',v==='public');
+ document.getElementById('operatorTab').classList.toggle('active',v==='operator');
+}
+function sorted(){return scores.map((s,i)=>({s,i,n:names[i]})).sort((a,b)=>b.s-a.s||a.i-b.i)}
+function render(){
+ const rows=sorted();
+ document.getElementById('publicTable').innerHTML='<table><thead><tr><th>RANK</th><th>TEAM</th><th>POINTS</th></tr></thead><tbody>'+rows.map((x,r)=>`<tr class="${r===0&&x.s>0?'winner':''}"><td class="rank">${r+1}</td><td>${escapeHTML(x.n)}</td><td class="publicscore">${x.s}</td></tr>`).join('')+'</tbody></table>';
+ document.getElementById('teamGrid').innerHTML=names.map((n,i)=>`<div class="team"><div class="teamtop"><span class="teamname">${escapeHTML(n)}</span><span class="score">${scores[i]}</span></div><div class="controls"><input type="number" min="1" step="1" id="points${i}" placeholder="Points" aria-label="Points for ${escapeHTML(n)}"><button class="add" onclick="adjust(${i},1)">+ Add</button><button class="deduct" onclick="adjust(${i},-1)">− Deduct</button></div><div class="small">Current cumulative score</div></div>`).join('');
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function login(){if(document.getElementById('pin').value==='2468'){unlocked=true;document.getElementById('loginBox').classList.add('hidden');document.getElementById('operatorControls').classList.remove('hidden');document.getElementById('operatorStatus').textContent='Operator controls unlocked (demo mode).';}else{document.getElementById('operatorStatus').textContent='Incorrect PIN.';}}
+function logout(){unlocked=false;document.getElementById('loginBox').classList.remove('hidden');document.getElementById('operatorControls').classList.add('hidden');document.getElementById('pin').value='';}
+function adjust(i,dir){if(!unlocked)return;const el=document.getElementById('points'+i);const n=Math.floor(Number(el.value));if(!Number.isFinite(n)||n<=0){alert('Enter a positive whole number of points.');return;}if(dir<0&&n>scores[i]){alert('A team score cannot go below zero.');return;}const action=dir>0?'add':'deduct';if(!confirm(`${action==='add'?'Add':'Deduct'} ${n} points ${action==='add'?'to':'from'} ${names[i]}?`))return;scores[i]+=dir*n;save();document.getElementById('operatorStatus').textContent=`Saved: ${names[i]} ${dir>0?'+' : '−'}${n} points.`;}
+function renameTeams(){if(!unlocked)return;const updated=names.map((n,i)=>{const v=prompt(`Name for Team ${String.fromCharCode(65+i)}:`,n);return v&&v.trim()?v.trim():n;});names=updated;localStorage.setItem(NAMES,JSON.stringify(names));render();}
+function refreshScores(){scores=JSON.parse(localStorage.getItem(KEY)||'null')||scores;render();document.getElementById('operatorStatus').textContent='Scores refreshed.';}
+function resetScores(){if(!unlocked)return;if(!confirm('Reset ALL six team scores to zero? This cannot be undone.'))return;scores=[0,0,0,0,0,0];save();document.getElementById('operatorStatus').textContent='All scores reset.';}
+window.addEventListener('storage',e=>{if(e.key===KEY||e.key===NAMES){scores=JSON.parse(localStorage.getItem(KEY)||'null')||scores;names=JSON.parse(localStorage.getItem(NAMES)||'null')||names;render();}});
+render();showView('public');
+</script>
+</body></html>
