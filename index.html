@@ -3,296 +3,231 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Knowledge Arena | Scoreboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inter-School Quiz Scoreboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--navy:#101d36;--navy2:#172b4d;--gold:#d6ad55;--ink:#172033;--muted:#64748b;--paper:#f4f6fa;--line:#dce2ec;--green:#16834a;--red:#bd3434}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
-header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:white;padding:25px 20px;text-align:center;border-bottom:4px solid var(--gold)}
-header .eyebrow{letter-spacing:.22em;font-size:11px;color:#e7c979;font-weight:700}
-h1{margin:8px 0 5px;font-size:clamp(26px,5vw,42px);letter-spacing:.05em}
-header p{margin:0;color:#d7dfed;font-size:13px}
-main{max-width:1050px;margin:24px auto;padding:0 16px 45px}
-.tabs{display:flex;gap:8px;justify-content:center;margin-bottom:18px;flex-wrap:wrap}
-button,.tab{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer;font-size:14px}
-button:disabled{opacity:.55;cursor:wait}
-.tab{background:white;color:var(--navy);border:1px solid var(--line)}
-.tab.active{background:var(--navy);color:white}
-.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 8px 24px #13264a0b}
-.panel h2{margin:0 0 5px;color:var(--navy);font-size:21px}
-.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-.team{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fff}
-.teamtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
-.teamname{font-weight:800;color:var(--navy);letter-spacing:.04em}
-.score{font-size:28px;font-weight:850;color:var(--navy);font-variant-numeric:tabular-nums}
-.controls{display:flex;gap:7px;align-items:center}
-.controls input{min-width:0;width:90px;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:16px}
-.add{background:var(--green);color:white}
-.deduct{background:var(--red);color:white}
-.small{font-size:12px;color:var(--muted);margin-top:9px}
-.primary{background:var(--navy);color:white}
-.secondary{background:#e9edf4;color:var(--navy)}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
-.status{font-size:12px;color:var(--muted);text-align:center;margin:14px 0 0;min-height:18px}
-table{width:100%;border-collapse:collapse}
-th,td{padding:15px 12px;border-bottom:1px solid var(--line);text-align:left}
-th{font-size:11px;letter-spacing:.12em;color:#738096}
-td{font-weight:650}
-td:last-child,th:last-child{text-align:right}
-.rank{color:var(--gold);font-weight:900;width:55px}
-.publicscore{font-size:22px;font-weight:900;color:var(--navy);font-variant-numeric:tabular-nums}
-.winner{background:#fff9e9}
-.hidden{display:none!important}
-.notice{background:#eef5ff;border:1px solid #cbdcf5;padding:12px;border-radius:10px;color:#29466f;font-size:13px;line-height:1.5;margin-bottom:16px}
-label{font-size:13px;font-weight:700;color:var(--navy);display:block;margin:12px 0 6px}
-input[type=password],input[type=email]{padding:11px;border:1px solid var(--line);border-radius:8px;width:100%;max-width:360px;font-size:15px}
-footer{text-align:center;color:#8792a5;font-size:11px;margin-top:20px}
-@media(max-width:620px){.grid{grid-template-columns:1fr}.panel{padding:15px}.controls input{width:76px}.controls button{padding:10px 11px}th,td{padding:12px 8px}}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#071426;
+  color:white;
+  text-align:center;
+  padding:25px 15px;
+}
+h1{color:#f5c451;font-size:clamp(25px,5vw,42px)}
+.subtitle{color:#bdc9d8;margin-bottom:25px}
+.container{max-width:850px;margin:auto}
+table{
+  width:100%;border-collapse:collapse;
+  background:#10243c;border-radius:12px;overflow:hidden;
+}
+th,td{padding:17px 10px;border-bottom:1px solid #29415c}
+th{color:#f5c451;font-size:16px}
+td{font-size:20px}
+.score{font-size:28px;font-weight:bold;color:#f5c451}
+.operator{
+  margin:30px auto;background:#10243c;
+  padding:22px;border-radius:14px;max-width:500px;
+}
+input{
+  padding:12px;margin:6px;border-radius:7px;
+  border:1px solid #53677d;background:#071426;
+  color:white;width:90%;max-width:300px;
+}
+button{
+  padding:10px 16px;margin:5px;border:0;
+  border-radius:7px;font-weight:bold;cursor:pointer;
+}
+.gold{background:#f5c451;color:#071426}
+.red{background:#d9534f;color:white}
+.blue{background:#294f78;color:white}
+.controls{margin-top:12px}
+.hidden{display:none}
+.status{color:#aebed0;font-size:14px;margin-top:12px}
+footer{color:#8797aa;margin-top:25px;font-size:13px}
 </style>
 </head>
+
 <body>
-<header>
-<div class="eyebrow">KIDS CLUB • INTER-SCHOOL QUIZ</div>
-<h1>KNOWLEDGE ARENA</h1>
-<p>Official Competition Scoreboard</p>
-</header>
+<div class="container">
+  <h1>INTER-SCHOOL QUIZ</h1>
+  <div class="subtitle">LIVE SCOREBOARD</div>
 
-<main>
-<div class="tabs">
-<button class="tab active" id="publicTab" onclick="showView('public')">Public scoreboard</button>
-<button class="tab" id="operatorTab" onclick="showView('operator')">Operator dashboard</button>
-</div>
+  <table>
+    <thead>
+      <tr><th>RANK</th><th>TEAM</th><th>SCORE</th></tr>
+    </thead>
+    <tbody id="scoreboard">
+      <tr><td colspan="3">Loading scores...</td></tr>
+    </tbody>
+  </table>
 
-<section id="publicView" class="panel">
-<h2>Live leaderboard</h2>
-<p class="sub">Cumulative scores across all rounds</p>
-<div id="publicTable"></div>
-<div class="status" id="publicStatus">Connecting to live scoreboard…</div>
-</section>
+  <div class="operator">
+    <h2 style="color:#f5c451">OPERATOR PANEL</h2>
 
-<section id="operatorView" class="panel hidden">
-<h2>Score controller</h2>
-<p class="sub">Enter points to add or deduct. Saved changes appear on the public scoreboard across devices.</p>
+    <div id="login">
+      <input id="email" type="email" placeholder="Operator email"><br>
+      <input id="password" type="password" placeholder="Password"><br>
+      <button class="gold" onclick="loginOperator()">SIGN IN</button>
+    </div>
 
-<div id="loginBox">
-<div class="notice">Operator access is protected by your Supabase account. Public visitors can view scores but cannot change them.</div>
-<label for="email">Operator email</label>
-<input id="email" type="email" autocomplete="username" placeholder="Your operator email">
-<label for="password">Password</label>
-<input id="password" type="password" autocomplete="current-password" placeholder="Your operator password">
-<div class="actions">
-<button class="primary" id="loginButton" onclick="login()">Sign in</button>
-</div>
-</div>
+    <div id="controls" class="hidden">
+      <h3>UPDATE SCORES</h3>
+      <div id="teamControls"></div>
+      <hr style="border-color:#29415c;margin:20px 0">
+      <button class="red" onclick="resetScores()">RESET ALL SCORES</button>
+      <button class="blue" onclick="logoutOperator()">SIGN OUT</button>
+    </div>
 
-<div id="operatorControls" class="hidden">
-<div class="grid" id="teamGrid"></div>
-<div class="actions">
-<button class="secondary" onclick="renameTeams()">Edit team names</button>
-<button class="secondary" onclick="refreshScores()">Refresh scores</button>
-<button class="secondary" onclick="logout()">Lock controls / Sign out</button>
-<button class="deduct" onclick="resetScores()">Reset all scores</button>
+    <div class="status" id="status">Connecting...</div>
+  </div>
+  <footer>LIVE SCORES • INTER-SCHOOL QUIZ</footer>
 </div>
-</div>
-<div class="status" id="operatorStatus"></div>
-</section>
-<footer>Knowledge Arena • Live online scoreboard</footer>
-</main>
 
 <script>
-const SUPABASE_URL='https://ruhaffkgeiqcmmsglvcq.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_XPz2p6aNGeQsre_fqswCBA_mP4JDDBf';
+const SUPABASE_URL = 'https://ruhaffkgeiqcmmsglvcq.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_XPz2p6aNGeQsre_fqswCBA_mP4JDDBf';
 
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let teams=[];
-let session=null;
-let channel=null;
-let busy=false;
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const TEAM_IDS = [1,2,3,4];
 
-function showView(v){
- document.getElementById('publicView').classList.toggle('hidden',v!=='public');
- document.getElementById('operatorView').classList.toggle('hidden',v!=='operator');
- document.getElementById('publicTab').classList.toggle('active',v==='public');
- document.getElementById('operatorTab').classList.toggle('active',v==='operator');
+function setStatus(message){
+  document.getElementById('status').textContent = message;
 }
 
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
+async function loadScores(){
+  const {data,error} = await db.from('teams')
+    .select('id,name,score')
+    .in('id',TEAM_IDS)
+    .order('id');
 
-function setStatus(id,msg){
- document.getElementById(id).textContent=msg;
-}
-
-function render(){
- const rows=[...teams].sort((a,b)=>b.score-a.score||a.id-b.id);
-
- document.getElementById('publicTable').innerHTML=
- '<table><thead><tr><th>RANK</th><th>TEAM</th><th>POINTS</th></tr></thead><tbody>'+
- rows.map((x,r)=>'<tr class="'+(r===0&&x.score>0?'winner':'')+'"><td class="rank">'+(r+1)+'</td><td>'+escapeHTML(x.name)+'</td><td class="publicscore">'+x.score+'</td></tr>').join('')+
- '</tbody></table>';
-
- if(session){
-  document.getElementById('teamGrid').innerHTML=teams.map(t=>
-   '<div class="team"><div class="teamtop"><span class="teamname">'+escapeHTML(t.name)+'</span><span class="score">'+t.score+'</span></div>'+
-   '<div class="controls"><input type="number" min="1" step="1" id="points'+t.id+'" placeholder="Points" aria-label="Points for '+escapeHTML(t.name)+'">'+
-   '<button class="add" onclick="adjust('+t.id+',1)">+ Add</button>'+
-   '<button class="deduct" onclick="adjust('+t.id+',-1)">− Deduct</button></div>'+
-   '<div class="small">Current cumulative score</div></div>'
-  ).join('');
- }
-}
-
-async function refreshScores(){
- const {data,error}=await db.from('teams').select('id,name,score').order('id');
- if(error){
-  setStatus('publicStatus','Could not load scores: '+error.message);
-  return;
- }
- teams=data||[];
- render();
- setStatus('publicStatus','Live scoreboard • Last synced '+new Date().toLocaleTimeString());
-}
-
-function subscribe(){
- if(channel)db.removeChannel(channel);
- channel=db.channel('public-scoreboard-live')
- .on('postgres_changes',{event:'*',schema:'public',table:'teams'},()=>refreshScores())
- .subscribe();
-}
-
-async function login(){
- const email=document.getElementById('email').value.trim();
- const password=document.getElementById('password').value;
- if(!email||!password){
-  setStatus('operatorStatus','Enter your email and password.');
-  return;
- }
- const btn=document.getElementById('loginButton');
- btn.disabled=true;
- setStatus('operatorStatus','Signing in…');
-
- const {data,error}=await db.auth.signInWithPassword({email,password});
- btn.disabled=false;
-
- if(error){
-  setStatus('operatorStatus','Sign-in failed: '+error.message);
-  return;
- }
-
- session=data.session;
- document.getElementById('loginBox').classList.add('hidden');
- document.getElementById('operatorControls').classList.remove('hidden');
- await refreshScores();
- setStatus('operatorStatus','Operator signed in.');
- showView('operator');
-}
-
-async function logout(){
- await db.auth.signOut();
- session=null;
- document.getElementById('loginBox').classList.remove('hidden');
- document.getElementById('operatorControls').classList.add('hidden');
- document.getElementById('password').value='';
- setStatus('operatorStatus','Signed out.');
- render();
-}
-
-async function adjust(id,dir){
- if(!session||busy)return;
-
- const el=document.getElementById('points'+id);
- const n=Math.floor(Number(el.value));
-
- if(!Number.isFinite(n)||n<=0){
-  alert('Enter a positive whole number of points.');
-  return;
- }
-
- const team=teams.find(t=>t.id===id);
- if(dir<0&&n>team.score){
-  alert('A team score cannot go below zero.');
-  return;
- }
-
- const verb=dir>0?'Add':'Deduct';
- if(!confirm(verb+' '+n+' points '+(dir>0?'to':'from')+' '+team.name+'?'))return;
-
- busy=true;
- setStatus('operatorStatus','Saving score…');
-
- const {error}=await db.rpc('adjust_team_score',{
-  p_team_id:id,
-  p_delta:dir*n
- });
-
- busy=false;
-
- if(error){
-  setStatus('operatorStatus','Could not save: '+error.message);
-  return;
- }
-
- el.value='';
- await refreshScores();
- setStatus('operatorStatus','Saved: '+team.name+' '+(dir>0?'+':'−')+n+' points.');
-}
-
-async function renameTeams(){
- if(!session)return;
-
- for(const t of teams){
-  const value=prompt('New name for '+t.name+':',t.name);
-  if(value===null)break;
-  const name=value.trim();
-  if(!name||name===t.name)continue;
-
-  const {error}=await db.from('teams').update({name}).eq('id',t.id);
   if(error){
-   setStatus('operatorStatus','Could not rename team: '+error.message);
-   return;
+    setStatus('Could not load scores: '+error.message);
+    return;
   }
- }
- await refreshScores();
- setStatus('operatorStatus','Team names updated.');
+
+  const sorted = [...data].sort((a,b)=>b.score-a.score);
+
+  document.getElementById('scoreboard').innerHTML =
+    sorted.map((team,index)=>`
+      <tr>
+        <td>${index+1}</td>
+        <td>${escapeHTML(team.name)}</td>
+        <td class="score">${team.score}</td>
+      </tr>
+    `).join('');
+
+  setStatus('Scores are up to date.');
+  renderControls(data);
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,char=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;',
+    '"':'&quot;',"'":'&#39;'
+  })[char]);
+}
+
+function renderControls(teams){
+  document.getElementById('teamControls').innerHTML =
+    teams.map(team=>`
+      <div style="background:#071426;padding:12px;margin:10px 0;border-radius:9px">
+        <strong>${escapeHTML(team.name)}</strong>
+        <div style="color:#f5c451;font-size:22px;margin:8px">
+          ${team.score} points
+        </div>
+        <input type="number" min="1" value="5"
+          id="points-${team.id}" style="width:85px">
+        <button class="gold" onclick="adjust(${team.id},1)">+ ADD</button>
+        <button class="red" onclick="adjust(${team.id},-1)">− DEDUCT</button>
+        <br>
+        <input type="text" id="name-${team.id}"
+          value="${escapeHTML(team.name)}" placeholder="Team name">
+        <button class="blue" onclick="renameTeam(${team.id})">RENAME</button>
+      </div>
+    `).join('');
+}
+
+async function loginOperator(){
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+
+  const {error}=await db.auth.signInWithPassword({email,password});
+  if(error){setStatus('Login failed: '+error.message);return;}
+  showOperator(true);
+  loadScores();
+  setStatus('Operator logged in.');
+}
+
+function showOperator(loggedIn){
+  document.getElementById('login').classList.toggle('hidden',loggedIn);
+  document.getElementById('controls').classList.toggle('hidden',!loggedIn);
+}
+
+async function adjust(id,direction){
+  const input=document.getElementById('points-'+id);
+  const points=Number(input.value);
+
+  if(!Number.isInteger(points)||points<=0){
+    setStatus('Enter a valid positive points value.');
+    return;
+  }
+
+  const {error}=await db.rpc('adjust_team_score',{
+    p_team_id:id,
+    p_delta:points*direction
+  });
+
+  if(error){setStatus('Update failed: '+error.message);return;}
+  setStatus('Score updated.');
+  loadScores();
+}
+
+async function renameTeam(id){
+  const name=document.getElementById('name-'+id).value.trim();
+  if(!name){setStatus('Enter a team name.');return;}
+
+  const {error}=await db.from('teams')
+    .update({name}).eq('id',id);
+
+  if(error){setStatus('Rename failed: '+error.message);return;}
+  setStatus('Team name updated.');
+  loadScores();
 }
 
 async function resetScores(){
- if(!session)return;
- if(!confirm('Reset ALL six team scores to zero? This cannot be undone.'))return;
+  if(!confirm('Reset all four team scores to zero?'))return;
 
- const {error}=await db.from('teams').update({score:0}).gte('id',1).lte('id',6);
- if(error){
-  setStatus('operatorStatus','Reset failed: '+error.message);
-  return;
- }
+  const {error}=await db.from('teams')
+    .update({score:0}).in('id',TEAM_IDS);
 
- await refreshScores();
- setStatus('operatorStatus','All scores reset to zero.');
+  if(error){setStatus('Reset failed: '+error.message);return;}
+  setStatus('All four scores reset.');
+  loadScores();
 }
 
-db.auth.getSession().then(async({data})=>{
- session=data.session;
- if(session){
-  document.getElementById('loginBox').classList.add('hidden');
-  document.getElementById('operatorControls').classList.remove('hidden');
- }
- await refreshScores();
- subscribe();
+async function logoutOperator(){
+  await db.auth.signOut();
+  showOperator(false);
+  setStatus('Operator signed out.');
+}
+
+db.auth.getSession().then(({data})=>{
+  showOperator(!!data.session);
+  loadScores();
 });
 
-db.auth.onAuthStateChange((_event,newSession)=>{
- session=newSession;
- if(!session){
-  document.getElementById('loginBox').classList.remove('hidden');
-  document.getElementById('operatorControls').classList.add('hidden');
- }
+db.auth.onAuthStateChange((_event,session)=>{
+  showOperator(!!session);
 });
 
-showView('public');
+db.channel('live-four-team-scores')
+  .on('postgres_changes',{
+    event:'*',schema:'public',table:'teams'
+  },()=>loadScores())
+  .subscribe();
 </script>
 </body>
 </html>
